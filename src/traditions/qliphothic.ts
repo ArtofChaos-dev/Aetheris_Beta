@@ -5,8 +5,20 @@
 // Credits follow Research/aetheris-qliphoth-ip-check.md section 7.
 // One equal choice among the paths; never preselected or the default.
 // Applejack, Lead Development Agent (Art of Chaos), 2026-11-23
-import type { TraditionPack } from './types';
+import type { CodexTopic, TraditionPack } from './types';
 import { DAILY_INVOCATIONS, WEEKDAY_RULERS } from '../utils/astronomy';
+
+// Codex topics: moved here unchanged from SearchReferenceModal.tsx, except that the
+// Buddhist mantra once filed under Mercury / Thoth was removed (Michael, 2026-11-23);
+// it now lives in the Buddhist pack as "Oṃ maṇi padme hūṃ".
+const CODEX: CodexTopic[] = [
+    { title: 'The Bornless Ritual (Akephalos)', category: 'INVOCATION', planet: 'Sun / Sol', formula: 'AEE-IOU-OEA-SABAOTH', desc: 'Ancient Greco-Egyptian rite of self-deification and true solar alignment.' },
+    { title: 'Golachab Martial Surge (Fa Jin)', category: 'MARTIAL', planet: 'Mars / Samael', formula: 'GOLACHAB-SEKHMET-BARZAL', desc: 'Explosive Fa Jin discharge through rooted horse stance.' },
+    { title: 'Choronzon 333 Veil Banishing', category: 'QLIPHOTH', planet: 'Saturn / Binah', formula: 'ZAZAS-ZAZAS-NASATANADA-ZAZAS', desc: 'A traditional banishing used to close a session.' },
+    { title: 'Thaumiel Duality Transcendence', category: 'QLIPHOTH', planet: 'Pluto / Kether', formula: 'THAUMIEL-MOLOCH-LUCIFER', desc: 'Unifying polarized dualities into supreme unified awareness.' },
+    { title: 'Prana Kumbhaka Lock', category: 'MEDITATION', planet: 'Mercury / Thoth', desc: 'A gentle breath pause, held only as long as it stays comfortable, to focus attention along the spine.' },
+    { title: 'Hecate Trimorphis Crossroads', category: 'LUNAR', planet: 'Moon / Yesod', formula: 'HEKATE-PHOSPHOROS-ENODIA', desc: 'Navigating lunar transitions and void of course vectors.' },
+];
 
 const todays = (now: Date) => DAILY_INVOCATIONS[now.getDay()] || DAILY_INVOCATIONS[0];
 
@@ -127,6 +139,7 @@ export const qliphothicPack: TraditionPack = {
       ];
     },
   },
+  codex: CODEX,
   absent: {
     meditation: 'This path uses the respiration pacer above; it has no separate written practice in this demo.',
   },

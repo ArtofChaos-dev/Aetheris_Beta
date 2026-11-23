@@ -12,6 +12,8 @@ import {
 } from './index';
 import { adventSunday, liturgicalDay, uposatha, westernEaster } from './calendars';
 import { calculateLunarPhase, calculateNatalChart } from '../utils/astronomy';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 const memStorage = () => {
   const m = new Map<string, string>();
@@ -29,8 +31,9 @@ const ctx = (iso: string): PackContext => ({
 const AREAS: PackArea[] = ['planetary', 'natal', 'meditation', 'journal'];
 const allText = (packId: string, c: PackContext) => {
   const p = TRADITION_PACKS.find((x) => x.id === packId)!;
-  return JSON.stringify(AREAS.map((a) => p.areas[a]?.(c) ?? p.absent[a]));
+  return JSON.stringify([AREAS.map((a) => p.areas[a]?.(c) ?? p.absent[a]), p.codex ?? [], p.about, p.sources, p.creditsLine]);
 };
+const BUDDHIST_MATERIAL = /ma[nṇ]i[- ]?padme|padme|h[uū][mṃ]\b|Avalokit|Chenrezig|Buddh|sutta|Therav[aā]da|mett[aā]|uposatha|Sujato|SuttaCentral|dharma|dhamma|sangha|bodhisattva/i;
 
 describe('registry', () => {
   it('lists the four packs alphabetically, each with sources', () => {
@@ -49,6 +52,28 @@ describe('registry', () => {
   });
   it('a pack either has content for a tab or says politely that it has none', () => {
     for (const p of TRADITION_PACKS) for (const a of AREAS) expect(!!p.areas[a] || !!p.absent[a]).toBe(true);
+  });
+  it('no Buddhist material in the Goetic pack (incl. its codex), no Goetic names in the Buddhist pack', () => {
+    for (const day of ['2026-11-22', '2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27', '2026-11-28']) {
+      const c = ctx(`${day}T12:00:00`);
+      expect(allText('qliphothic', c)).not.toMatch(BUDDHIST_MATERIAL);
+      expect(allText('buddhist', c)).not.toMatch(GOETIC_NAMES);
+    }
+    expect(TRADITION_PACKS.find((p) => p.id === 'qliphothic')!.codex!.length).toBe(6);
+  });
+  it('the codex component holds no topics of its own and no Buddhist mantra', () => {
+    const src = readFileSync(resolve(__dirname, '../components/SearchReferenceModal.tsx'), 'utf8');
+    expect(src).not.toMatch(/MANI|PADME|VAJRA/i);
+    expect(src).toMatch(/qliphothicPack\.codex/);
+  });
+  it('the Buddhist pack shows Oṃ maṇi padme hūṃ in standard form, labelled as Tibetan / Mahāyāna, as text only', () => {
+    const t = allText('buddhist', ctx('2026-11-23T12:00:00'));
+    expect(t).toContain('Oṃ maṇi padme hūṃ');
+    expect(t).not.toMatch(/VAJRA/i);
+    expect(t).toMatch(/Mahāyāna/);
+    expect(t).toMatch(/different Buddhist lineage/);
+    expect(t).toMatch(/does not read it aloud/);
+    expect(t).not.toMatch(/power|protect|purif|bless|grant|merit/i);
   });
   it('Goetic/Qliphothic names appear only in the Qliphothic pack', () => {
     for (const day of ['2026-11-22', '2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27', '2026-11-28']) {

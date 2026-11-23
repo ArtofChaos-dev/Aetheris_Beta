@@ -177,6 +177,14 @@ data) modal.
     bundle; the Alpha tree is still 12 files. astronomy-engine's MIT
     copyright header adds one more third-party address (its author's,
     `cosinekitty@…`) to the bundle, like jsPDF's credits.
+  - Mantra (Michael's review, 2026-11-23): "OM-MANI-PADME-HUM-VAJRA" is out of
+    the Goetic codex (the Prana Kumbhaka entry keeps its text, with no
+    formula). The codex topics now live in the Qliphothic / Goetic pack
+    (`codex`). The Buddhist pack shows "Oṃ maṇi padme hūṃ" (standard form, no
+    "VAJRA") as the traditional mantra of Avalokiteśvara (Chenrezig),
+    plainly labelled Tibetan / Mahāyāna, a different lineage from the
+    Theravāda suttas. Text only, never voiced, no claims; credited as a
+    traditional mantra (public domain).
   - Enns credit (Michael, 2026-11-23): the headset-only Goetic alchemical box
     shows "Enns: Demonolatry tradition, as popularized by S. Connolly." next
     to its chants (chant text unchanged); the same credit is in the Goetic

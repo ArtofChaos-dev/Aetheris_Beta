@@ -4,6 +4,7 @@ import { DiscoveredIncantation } from '../types';
 import { Search, X, BookOpen, Plus, Sparkles, Compass } from 'lucide-react';
 import { synthesizeDiscoveryFromQuery } from '../utils/incantationDiscovery';
 import { soundEffects } from '../utils/telemetry';
+import { qliphothicPack } from '../traditions/qliphothic';
 
 interface SearchReferenceModalProps {
   isOpen: boolean;
@@ -25,14 +26,8 @@ export const SearchReferenceModal: React.FC<SearchReferenceModalProps> = ({
 
   if (!isOpen) return null;
 
-  const curatedTopics = [
-    { title: 'The Bornless Ritual (Akephalos)', category: 'INVOCATION', planet: 'Sun / Sol', formula: 'AEE-IOU-OEA-SABAOTH', desc: 'Ancient Greco-Egyptian rite of self-deification and true solar alignment.' },
-    { title: 'Golachab Martial Surge (Fa Jin)', category: 'MARTIAL', planet: 'Mars / Samael', formula: 'GOLACHAB-SEKHMET-BARZAL', desc: 'Explosive Fa Jin discharge through rooted horse stance.' },
-    { title: 'Choronzon 333 Veil Banishing', category: 'QLIPHOTH', planet: 'Saturn / Binah', formula: 'ZAZAS-ZAZAS-NASATANADA-ZAZAS', desc: 'A traditional banishing used to close a session.' },
-    { title: 'Thaumiel Duality Transcendence', category: 'QLIPHOTH', planet: 'Pluto / Kether', formula: 'THAUMIEL-MOLOCH-LUCIFER', desc: 'Unifying polarized dualities into supreme unified awareness.' },
-    { title: 'Prana Kumbhaka Lock', category: 'MEDITATION', planet: 'Mercury / Thoth', formula: 'OM-MANI-PADME-HUM-VAJRA', desc: 'A gentle breath pause, held only as long as it stays comfortable, to focus attention along the spine.' },
-    { title: 'Hecate Trimorphis Crossroads', category: 'LUNAR', planet: 'Moon / Yesod', formula: 'HEKATE-PHOSPHOROS-ENODIA', desc: 'Navigating lunar transitions and void of course vectors.' },
-  ];
+  // Codex topics are the Qliphothic / Goetic pack's data (src/traditions/qliphothic.ts).
+  const curatedTopics = qliphothicPack.codex ?? [];
 
   const filtered = activeCategory === 'ALL'
     ? curatedTopics.filter((t) => {
@@ -118,9 +113,11 @@ export const SearchReferenceModal: React.FC<SearchReferenceModalProps> = ({
                     {topic.planet}
                   </span>
                 </div>
-                <p className="text-[11px] text-[#00e5ff] font-mono mt-1 font-bold">
-                  "{topic.formula}"
-                </p>
+                {topic.formula && (
+                  <p className="text-[11px] text-[#00e5ff] font-mono mt-1 font-bold">
+                    "{topic.formula}"
+                  </p>
+                )}
                 <p className="text-gray-400 text-[11px] mt-1 font-sans">
                   {topic.desc}
                 </p>

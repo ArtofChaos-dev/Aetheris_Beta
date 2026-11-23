@@ -40,6 +40,15 @@ export interface PackCard {
   quotes?: Quote[];
 }
 
+/** A reference topic in a pack's codex (header Search). Plain text. */
+export interface CodexTopic {
+  title: string;
+  category: string;
+  planet: string;
+  formula?: string;
+  desc: string;
+}
+
 export interface PackContext {
   now: Date;
   lunar: LunarPhaseInfo;
@@ -61,6 +70,8 @@ export interface TraditionPack {
   /** Review notes kept with the data (respect and accuracy rules this pack follows). */
   sensitivity: string[];
   areas: Partial<Record<PackArea, (ctx: PackContext) => PackCard[]>>;
+  /** Reference topics shown in the header Search codex (only the Qliphothic / Goetic pack has one). */
+  codex?: CodexTopic[];
   /** Polite line for a tab this tradition has nothing for. */
   absent: Partial<Record<PackArea, string>>;
 }

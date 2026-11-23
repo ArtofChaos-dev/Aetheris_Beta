@@ -15,6 +15,7 @@ const MN118 = 'sc-mn118';
 const SNP18 = 'sc-snp1.8';
 const MN131 = 'sc-mn131';
 const AN841 = 'sc-an8.41';
+const MANI = 'trad-om-mani-padme-hum';
 
 const fmt = (d: Date) => d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 
@@ -25,7 +26,8 @@ export const buddhistPack: TraditionPack = {
   about:
     'Theravāda is the Buddhist tradition of Sri Lanka and much of Southeast Asia, which keeps the early discourses in the Pali language. ' +
     'This path offers two practices those discourses teach, mindfulness of breathing and loving-kindness (mettā), a simple walking practice, ' +
-    'and the uposatha observance days set by the moon. The quotations are Bhikkhu Sujato\'s English translations.',
+    'and the uposatha observance days set by the moon. The quotations are Bhikkhu Sujato\'s English translations. ' +
+    'It also shows one traditional mantra from Tibetan and Mahāyāna Buddhism, a different lineage, labelled as such.',
   sources: [
     {
       id: MN118,
@@ -67,12 +69,22 @@ export const buddhistPack: TraditionPack = {
       url: 'https://suttacentral.net/an8.41/en/sujato',
       usedFor: 'Uposatha (observance day) reflection',
     },
+    {
+      id: MANI,
+      title: 'Oṃ maṇi padme hūṃ, mantra of Avalokiteśvara (Chenrezig)',
+      author: 'Traditional (Tibetan and Mahāyāna Buddhism)',
+      year: 'Traditional',
+      licence: 'Public domain (traditional mantra)',
+      url: 'https://en.wikipedia.org/wiki/Om_mani_padme_hum',
+      usedFor: 'Shown as text only, in its standard form',
+    },
   ],
-  creditsLine: 'Translations by Bhikkhu Sujato, SuttaCentral, dedicated to the public domain (CC0). Descriptions are Art of Chaos\'s own.',
+  creditsLine: 'Translations by Bhikkhu Sujato, SuttaCentral, dedicated to the public domain (CC0). Oṃ maṇi padme hūṃ is a traditional mantra (public domain). Descriptions are Art of Chaos\'s own.',
   sensitivity: [
     'No scoring, streaks or levels of meditation or attainment.',
-    'No Buddha images as decoration; no mantras from other traditions; "Zen" is not a mood word.',
+    'No Buddha images as decoration; no mantras from non-Buddhist traditions; "Zen" is not a mood word.',
     'Uposatha dates are astronomical; local monasteries keep their own calendars.',
+    'Oṃ maṇi padme hūṃ is Tibetan / Mahāyāna, not Theravāda: say so plainly; text only, never voiced by TTS; no claims of effects or power; standard form (no added syllables).',
     'A reader from a sangha is welcome (nice to have, not blocking).',
   ],
   areas: {
@@ -126,6 +138,16 @@ export const buddhistPack: TraditionPack = {
           q('With love for the whole world, / unfold a boundless heart: / above, below, all round, / unconstricted, without enmity or foe.', 'Snp 1.8 (tr. Sujato)', SNP18),
           q('When standing, walking, sitting, / or lying down while yet unweary, / keep this ever in mind;', 'Snp 1.8 (tr. Sujato)', SNP18),
         ],
+      },
+      {
+        id: 'buddhist-mani-mantra',
+        heading: 'Oṃ maṇi padme hūṃ (Tibetan and Mahāyāna Buddhism)',
+        lines: [
+          'This is the traditional mantra of Avalokiteśvara (Chenrezig in Tibetan), the bodhisattva of compassion. It is recited, written and carved across Tibetan and other Mahāyāna Buddhist traditions.',
+          'It comes from a different Buddhist lineage from the Theravāda discourses quoted on this path, and it is not part of those Pali texts.',
+          'Shown here as text only. The app does not read it aloud. Teachers in these lineages give the fuller instruction for its use.',
+        ],
+        quotes: [q('Oṃ maṇi padme hūṃ', 'Traditional mantra of Avalokiteśvara (Tibetan / Mahāyāna Buddhism)', MANI)],
       },
       {
         id: 'buddhist-walking',
