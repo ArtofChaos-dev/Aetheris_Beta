@@ -1,6 +1,7 @@
 import React from 'react';
 import { EnvironmentViewMode } from '../types';
 import { Activity } from 'lucide-react';
+import { isNativeHost } from '../services/NativeXR';
 
 interface MetaQuestEnvironmentProps {
   children: React.ReactNode;
@@ -18,6 +19,7 @@ export const MetaQuestEnvironment: React.FC<MetaQuestEnvironmentProps> = ({
   showDevTelemetry,
   setShowDevTelemetry,
 }) => {
+  const nativeHost = isNativeHost();
   return (
     <div
       className="relative w-full min-h-screen min-h-[100dvh] h-full bg-[#161B26] text-gray-200 font-sans select-none flex flex-col items-center justify-start overflow-x-hidden overflow-y-auto max-w-[100vw]"
@@ -50,6 +52,17 @@ export const MetaQuestEnvironment: React.FC<MetaQuestEnvironmentProps> = ({
           </button>
         </div>
       </div>
+
+      {/* 1b. BROWSER DEMO BANNER (only when there is no native XR bridge) */}
+      {!nativeHost && (
+        <div
+          role="note"
+          data-testid="browser-demo-banner"
+          className="w-full bg-[#1A1F2E] border-b border-[#ffd700]/30 px-3 py-1.5 text-center text-[11px] font-mono text-[#ffd700]/90 tracking-wide shrink-0"
+        >
+          Browser demo — full experience on Meta Quest
+        </div>
+      )}
 
       {/* 2. DEVELOPER METRICS HUD OVERLAY */}
       {showDevTelemetry && (

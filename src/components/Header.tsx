@@ -17,6 +17,11 @@ import {
 } from 'lucide-react';
 
 import { FEATURES } from '../config/features';
+import { isNativeHost } from '../services/NativeXR';
+
+// Headset: Android resource. Browser demo: same PNG, emitted by vite.config.ts.
+const NATIVE_LOGO = 'file:///android_res/drawable/ic_launcher_foreground.png';
+const WEB_LOGO = './aetheris-logo.png';
 
 interface HeaderProps {
   currentTab: ViewTab;
@@ -205,7 +210,7 @@ export const Header: React.FC<HeaderProps> = ({
       {/* 2. Main Headset Title & Lunar Status with Fluid Responsive Clamp Typography */}
       <div className="text-center space-y-0.5 mb-2 px-1 min-w-0 w-full">
         <img
-          src="file:///android_res/drawable/ic_launcher_foreground.png"
+          src={isNativeHost() ? NATIVE_LOGO : WEB_LOGO}
           alt="Aetheris"
           className="mx-auto mb-1 w-8 h-8 sm:w-10 sm:h-10 object-contain"
         />
