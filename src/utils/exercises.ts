@@ -77,7 +77,7 @@ export const MARTIAL_MOVEMENTS: MartialMovement[] = [
     met: 7.8,
     focus: 'Ma Bu (Rooted Horse Stance)',
     planet: 'Mars / Golachab',
-    desc: 'Integrating deep pelvic floor breathing with barbell stabilization. Generates immense martial internal power (Fa Jin) while reinforcing bone density along the sagittal plane.',
+    desc: 'Integrating deep pelvic floor breathing with barbell stabilization. Trains rooted, whole-body power (Fa Jin) through a stable spine.',
     targetMuscles: 'Quadriceps, Core, Shoulders',
     formCues: 'Sink deep into a wide horse stance. Keep the spine vertical. Breathe into the lower Dan Tian while pressing the resistance forward.'
   },

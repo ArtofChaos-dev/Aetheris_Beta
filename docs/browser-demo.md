@@ -125,8 +125,22 @@ data) modal.
   section (ticked by default, can be unticked) and the PDF report has a "Recorded Strikes" line,
   both built from the app's two seeded sample strikes. The Combat panel itself
   can't be reached.
-- Code for the hidden panels (Tarot, Combat, Training) is still inside the JS
-  bundle; it just never renders.
+- The hidden panels (Tarot, Training, Combat) and their data (`tarotData.ts`,
+  `exercises.ts`) are **not in the web bundle**: in `build:web` only,
+  `vite.config.ts` points `App.tsx`'s imports of those three panels at
+  `src/web-demo/hiddenPanels.tsx` (empty stubs). The headset build and the dev
+  server use the real panels. (The Share dossier's combat section is part of
+  the Share modal, so it stays; see above.)
+- Wording (Twilight's copyright/claims check,
+  `Research/aetheris-qliphoth-ip-check.md`, 2026-11-23; copyright GO): the
+  exhale phase no longer claims to release toxins (panel and `meditation.html`,
+  incl. a source comment); no "bone density" claims; the breath-hold reference
+  is now a gentle, comfortable pause; the banishing entry no longer implies
+  real protection; the unused "Black Sun" keys are gone from `tradition.ts`.
+  The content notice now says "For reflection and practice. Not medical,
+  psychological or financial advice. Stop any breathing exercise that feels
+  uncomfortable." and carries Twilight's public-domain source credits. These
+  are wording changes in shared files, so the headset build gets them too.
 - No network calls, accounts or keys. Discord share copies text to the
   clipboard; PDF export runs in the browser.
 - Cleared by Michael, 2026-11-23: the default birth data (1996-10-31 03:33,

@@ -40,8 +40,8 @@ const PHASES: PhaseConfig[] = [
   },
   {
     id: 'EXHALE',
-    name: 'Exhale: Release Toxins and Excess Heat',
-    sub: 'DISCHARGE TURBIDITY, STAGNANT CHI & INTERNAL HEAT',
+    name: 'Exhale: Let Go of Tension and Heat',
+    sub: 'RELEASE STALE BREATH • SOFTEN THE BODY',
     color: '#ff5252',
     rgb: [255, 82, 82],
     secondaryColor: '#ff9100',

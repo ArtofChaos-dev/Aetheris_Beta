@@ -34,6 +34,21 @@ const browserDemoAssets = (): Plugin => ({
   },
 });
 
+// Web build only: App.tsx's imports of the hidden-tab panels resolve to stubs,
+// so Tarot/Training/Combat code and data don't ship in the public bundle.
+const HIDDEN_PANEL_IMPORT = /^\.\/components\/(TarotPanel|QiGongBarbellPanel|CombatTelemetryPanel)$/;
+const HIDDEN_PANELS_STUB = path.resolve(__dirname, 'src/web-demo/hiddenPanels.tsx');
+const stubHiddenPanels = (): Plugin => ({
+  name: 'aetheris-web-demo-hidden-panels',
+  enforce: 'pre',
+  resolveId(source, importer) {
+    if (importer && /[\\/]src[\\/]App\.tsx$/.test(importer) && HIDDEN_PANEL_IMPORT.test(source)) {
+      return HIDDEN_PANELS_STUB;
+    }
+    return null;
+  },
+});
+
 export default defineConfig(({ mode, command }) => {
   const web = mode === 'web';
   const outDir = web ? 'dist' : 'app/src/main/assets/grimoire_ui';
@@ -46,7 +61,12 @@ export default defineConfig(({ mode, command }) => {
       sourcemap: false,
       minify: 'terser' as const,
     },
-    plugins: [react(), tailwindcss(), ...(web || command === 'serve' ? [browserDemoAssets()] : [])],
+    plugins: [
+      react(),
+      tailwindcss(),
+      ...(web || command === 'serve' ? [browserDemoAssets()] : []),
+      ...(web && command === 'build' ? [stubHiddenPanels()] : []),
+    ],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
