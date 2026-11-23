@@ -33,6 +33,9 @@ import { JournalPanel } from './components/JournalPanel';
 import { DiscordShareModal } from './components/DiscordShareModal';
 import { SearchReferenceModal } from './components/SearchReferenceModal';
 import { ContentWarningModal } from "./components/ContentWarningModal";
+import { TraditionPicker } from './components/TraditionPicker';
+import { useTradition } from './contexts/TraditionContext';
+import type { PackContext } from './traditions';
 import { isTabInBuild } from './config/features';
 import confetti from 'canvas-confetti';
 
@@ -142,9 +145,14 @@ export default function App() {
   // Calculate live astronomy, lunar vectors, and transits
   const lunar = useMemo(() => calculateLunarPhase(new Date()), []);
 
-  const { bodies, aspects, ascendant, midheaven } = useMemo(() => {
+  const chart = useMemo(() => {
     return calculateNatalChart(natal.birthDate, natal.birthTime, natal.latitude, natal.longitude);
   }, [natal]);
+  const { bodies, aspects, ascendant, midheaven } = chart;
+
+  // Tradition packs (B3): the user's chosen paths, shown side by side per tab.
+  const { showsGoetic, openPicker } = useTradition();
+  const packContext: PackContext = useMemo(() => ({ now: new Date(), lunar, chart }), [lunar, chart]);
 
   // PDF Export trigger with visual celebratory fireworks
   const handleExportPdf = useCallback(() => {
@@ -158,7 +166,8 @@ export default function App() {
       midheaven,
       punches,
       session,
-      journal.length > 0 ? journal[0] : null // provide first entry if exists as fallback
+      journal.length > 0 ? journal[0] : null, // provide first entry if exists as fallback
+      showsGoetic
     );
 
     confetti({
@@ -167,7 +176,7 @@ export default function App() {
       origin: { y: 0.8 },
       colors: ['#00e5ff', '#ffd700', '#ffffff', '#34d399'],
     });
-  }, [natal, bodies, aspects, lunar, ascendant, midheaven, punches, session, journal]);
+  }, [natal, bodies, aspects, lunar, ascendant, midheaven, punches, session, journal, showsGoetic]);
 
   const handleDiscoverNewIncantation = useCallback((promptQuery?: string) => {
     const queryToUse = promptQuery || `${bodies[0]?.name || 'Sun'} in ${bodies[0]?.sign || 'Scorpio'} ${aspects[0]?.aspectType || 'Square'}`;
@@ -212,6 +221,7 @@ export default function App() {
         onOpenCalibrate={() => setIsCalibrateModalOpen(true)}
         onOpenDiscordShare={() => setIsDiscordModalOpen(true)}
         onOpenSearch={() => setIsSearchModalOpen(true)}
+        onOpenPaths={openPicker}
         onExportPdf={handleExportPdf}
       />
 
@@ -227,6 +237,7 @@ export default function App() {
             midheaven={midheaven}
             setTab={setCurrentTab}
             onOpenCalibrate={() => setIsCalibrateModalOpen(true)}
+            packContext={packContext}
           />
         )}
 
@@ -239,6 +250,7 @@ export default function App() {
             lunar={lunar}
             ascendant={ascendant}
             midheaven={midheaven}
+            packContext={packContext}
           />
         )}
 
@@ -259,7 +271,7 @@ export default function App() {
         )}
 
         {shownTab === 'meditations' && (
-          <MeditationPanel />
+          <MeditationPanel packContext={packContext} />
         )}
 
         {shownTab === 'tarot' && (
@@ -272,6 +284,7 @@ export default function App() {
             setJournal={setJournal}
             onDiscoverNew={handleDiscoverNewIncantation}
             onDeleteEntry={handleDeleteEntry}
+            packContext={packContext}
           />
         )}
       </main>
@@ -303,6 +316,8 @@ export default function App() {
         onAddToJournal={handleAddDirectToJournal}
       />
       <ContentWarningModal isOpen={showWarning} onAccept={handleAcceptWarning} />
+      {/* First run: after the content notice, choose paths (nothing preselected). */}
+      <TraditionPicker blocked={showWarning} />
     </MetaQuestEnvironment>
   );
 }

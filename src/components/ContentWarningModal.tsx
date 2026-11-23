@@ -27,6 +27,9 @@ export const ContentWarningModal: React.FC<ContentWarningModalProps> = ({ isOpen
             This application is a digital primer and research companion designed for spiritual and esoteric practice. It synthesizes astronomical logic with symbolic frameworks to create a streamlined, efficient space for your personal work.
           </p>
           <p>
+            You choose which traditions to see, or none. The Qliphothic / Goetic path contains occult material (Qliphothic sphere names and Goetic spirit names); it appears only if you choose it.
+          </p>
+          <p>
             The Alpha release provides access to the <span className="text-cyan-400 font-bold uppercase tracking-wider">Window into Space</span> orbital mandala and a private, device-local journaling system. These tools are intended to facilitate focus and clarity, presented with respect for the traditions that inspire them.
           </p>
           <p className="text-white">
@@ -34,6 +37,9 @@ export const ContentWarningModal: React.FC<ContentWarningModalProps> = ({ isOpen
           </p>
           <p className="text-xs text-gray-400">
             Qliphothic and Goetic names and correspondences follow public-domain sources: the Golden Dawn knowledge lectures, Aleister Crowley's <i>777</i> (1909) and <i>The Vision and the Voice</i> (1911), the Greek Magical Papyri (PGM V), Agrippa's <i>Three Books of Occult Philosophy</i> and A. E. Waite's <i>Pictorial Key to the Tarot</i> (1910). Descriptions are Art of Chaos's own.
+          </p>
+          <p className="text-xs text-gray-400" data-credit="paths">
+            Other paths quote public-domain or CC0 texts: Bhikkhu Sujato's translations of the Pali discourses (SuttaCentral, CC0); <i>The Cloud of Unknowing</i> (ed. Evelyn Underhill, 1922), the <i>Spiritual Exercises</i> of Ignatius of Loyola (tr. Elder Mullan, 1914) and the World English Bible; Ptolemy's <i>Tetrabiblos</i> (tr. J. M. Ashmand, 1822). Planet positions: Astronomy Engine (MIT licence). Each path lists its full sources.
           </p>
         </div>
 

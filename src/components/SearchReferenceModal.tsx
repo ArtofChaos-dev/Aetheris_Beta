@@ -4,6 +4,7 @@ import { DiscoveredIncantation } from '../types';
 import { Search, X, BookOpen, Plus, Sparkles, Compass } from 'lucide-react';
 import { synthesizeDiscoveryFromQuery } from '../utils/incantationDiscovery';
 import { soundEffects } from '../utils/telemetry';
+import { qliphothicPack } from '../traditions/qliphothic';
 
 interface SearchReferenceModalProps {
   isOpen: boolean;
@@ -16,21 +17,17 @@ export const SearchReferenceModal: React.FC<SearchReferenceModalProps> = ({
   onClose,
   onAddToJournal,
 }) => {
-  const { t, tradition } = useTradition();
+  // The codex is the Qliphothic / Goetic path's material (text unchanged); it shows
+  // only on that path. The old Hermetic relabel (QLIPHOTH -> SEPHIROTH) is retired.
+  const { showsGoetic } = useTradition();
 
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [activeCategory, setActiveCategory] = useState<string>('ALL');
 
   if (!isOpen) return null;
 
-  const curatedTopics = [
-    { title: 'The Bornless Ritual (Akephalos)', category: 'INVOCATION', planet: 'Sun / Sol', formula: 'AEE-IOU-OEA-SABAOTH', desc: 'Ancient Greco-Egyptian rite of self-deification and true solar alignment.' },
-    { title: 'Golachab Martial Surge (Fa Jin)', category: 'MARTIAL', planet: 'Mars / Samael', formula: 'GOLACHAB-SEKHMET-BARZAL', desc: 'Explosive Fa Jin discharge through rooted horse stance.' },
-    { title: 'Choronzon 333 Veil Banishing', category: 'QLIPHOTH', planet: 'Saturn / Binah', formula: 'ZAZAS-ZAZAS-NASATANADA-ZAZAS', desc: 'A traditional banishing used to close a session.' },
-    { title: 'Thaumiel Duality Transcendence', category: 'QLIPHOTH', planet: 'Pluto / Kether', formula: 'THAUMIEL-MOLOCH-LUCIFER', desc: 'Unifying polarized dualities into supreme unified awareness.' },
-    { title: 'Prana Kumbhaka Lock', category: 'MEDITATION', planet: 'Mercury / Thoth', formula: 'OM-MANI-PADME-HUM-VAJRA', desc: 'A gentle breath pause, held only as long as it stays comfortable, to focus attention along the spine.' },
-    { title: 'Hecate Trimorphis Crossroads', category: 'LUNAR', planet: 'Moon / Yesod', formula: 'HEKATE-PHOSPHOROS-ENODIA', desc: 'Navigating lunar transitions and void of course vectors.' },
-  ];
+  // Codex topics are the Qliphothic / Goetic pack's data (src/traditions/qliphothic.ts).
+  const curatedTopics = qliphothicPack.codex ?? [];
 
   const filtered = activeCategory === 'ALL'
     ? curatedTopics.filter((t) => {
@@ -63,6 +60,13 @@ export const SearchReferenceModal: React.FC<SearchReferenceModalProps> = ({
           </button>
         </div>
 
+        {!showsGoetic && (
+          <p className="text-[11px] text-gray-400 font-sans leading-relaxed" data-testid="codex-not-on-path">
+            The codex belongs to the Qliphothic / Goetic path, which isn't one of your chosen paths. You can add it with the PATHS button at the top.
+          </p>
+        )}
+
+        {showsGoetic && (<>
         {/* Search & Category Filter */}
         <div className="space-y-3 mb-4 flex-shrink-0">
           <div className="relative">
@@ -79,7 +83,7 @@ export const SearchReferenceModal: React.FC<SearchReferenceModalProps> = ({
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
             {['ALL', 'INVOCATION', 'MARTIAL', 'QLIPHOTH', 'MEDITATION', 'LUNAR'].map((cat) => (
               <button
-                key={tradition === "hermetic" && cat === "QLIPHOTH" ? "SEPHIROTH" : cat}
+                key={cat}
                 onClick={() => setActiveCategory(cat)}
                 className={`px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold uppercase transition-all whitespace-nowrap ${
                   activeCategory === cat
@@ -87,7 +91,7 @@ export const SearchReferenceModal: React.FC<SearchReferenceModalProps> = ({
                     : 'bg-[#161B26] border border-[#2E3B57] text-gray-400 hover:text-white'
                 }`}
               >
-                {tradition === "hermetic" && cat === "QLIPHOTH" ? "SEPHIROTH" : cat}
+                {cat}
               </button>
             ))}
           </div>
@@ -109,9 +113,11 @@ export const SearchReferenceModal: React.FC<SearchReferenceModalProps> = ({
                     {topic.planet}
                   </span>
                 </div>
-                <p className="text-[11px] text-[#00e5ff] font-mono mt-1 font-bold">
-                  "{topic.formula}"
-                </p>
+                {topic.formula && (
+                  <p className="text-[11px] text-[#00e5ff] font-mono mt-1 font-bold">
+                    "{topic.formula}"
+                  </p>
+                )}
                 <p className="text-gray-400 text-[11px] mt-1 font-sans">
                   {topic.desc}
                 </p>
@@ -129,6 +135,7 @@ export const SearchReferenceModal: React.FC<SearchReferenceModalProps> = ({
             </div>
           ))}
         </div>
+        </>)}
       </div>
     </div>
   );

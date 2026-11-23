@@ -15,7 +15,8 @@ export const QiGongBarbellPanel: React.FC<QiGongBarbellPanelProps> = ({
   setSession,
   onExportPdf,
 }) => {
-  const { t } = useTradition();
+  // Same rule as the HUD: Qliphothic names only on the Qliphothic / Goetic path.
+  const { showsGoetic } = useTradition();
 
 
   const handleExerciseChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -139,7 +140,7 @@ export const QiGongBarbellPanel: React.FC<QiGongBarbellPanelProps> = ({
             {currentExercise.type} KINETICS
           </span>
           <span className="text-[9px] sm:text-[10px] font-mono px-2 py-0.5 rounded bg-[#122238] border border-cyan-500/40 text-cyan-300 font-bold shrink-0">
-            {t(session.associatedPlanetaryHour)}
+            {showsGoetic ? session.associatedPlanetaryHour : session.associatedPlanetaryHour.split('/')[0].trim()}
           </span>
         </div>
         

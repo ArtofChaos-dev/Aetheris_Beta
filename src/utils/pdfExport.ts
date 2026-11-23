@@ -18,7 +18,9 @@ export function generateAstrologyPdfReport(
   midheaven: { sign: string; deg: number; min: number },
   punches: PunchTelemetry[],
   barbellSession: QiGongBarbellSession,
-  journalEntry: JournalEntry | null
+  journalEntry: JournalEntry | null,
+  /** B3: Qliphothic labels only when that path is chosen (Applejack, Lead Development Agent). */
+  includeQliphothic = false
 ) {
   const doc = new jsPDF({
     orientation: 'portrait',
@@ -122,10 +124,10 @@ export function generateAstrologyPdfReport(
     [210, 210, 220]
   );
 
-  writeSectionTitle('2. PLANETARY PLACEMENTS & QLIPHOTIC CORRESPONDENCES');
+  writeSectionTitle(includeQliphothic ? '2. PLANETARY PLACEMENTS & QLIPHOTIC CORRESPONDENCES' : '2. PLANETARY PLACEMENTS & CORRESPONDENCES');
   bodies.slice(0, 8).forEach((body) => {
     const placement = `${body.name}: ${body.sign} ${body.degree}°${body.minute}' [House ${body.house}]`;
-    const signature = `Qlipha: ${body.qliphoticSphere || 'N/A'} | ${body.darkSignature || 'N/A'}`;
+    const signature = `${includeQliphothic ? 'Qlipha' : 'Focus'}: ${body.qliphoticSphere || 'N/A'} | ${body.darkSignature || 'N/A'}`;
     writeWrapped(placement, margin, contentWidth, 8.5, [255, 255, 255], 4);
     writeWrapped(signature, margin + 5, contentWidth - 5, 8, [180, 160, 210], 4);
     yPos += 1;

@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Play, Pause, RotateCcw, Wind, Sparkles, Maximize2 } from 'lucide-react';
 import { soundEffects } from '../utils/telemetry';
 import { IS_WEB_DEMO } from '../config/features';
+import type { PackContext } from '../traditions';
+import { PathSections } from './PathSections';
 
 // The browser demo is served from a sub-path (GitHub Pages), so the standalone
 // canvas must be linked relatively there. The headset build keeps its link.
@@ -75,7 +77,7 @@ function lerpRgba(rgbA: [number, number, number], rgbB: [number, number, number]
   return `rgba(${r}, ${g}, ${b}, ${a})`;
 }
 
-export const MeditationPanel: React.FC = () => {
+export const MeditationPanel: React.FC<{ packContext?: PackContext }> = ({ packContext }) => {
   const [isActive, setIsActive] = useState<boolean>(true);
   const [phaseIdx, setPhaseIdx] = useState<number>(0);
   const [countdown, setCountdown] = useState<number>(4);
@@ -713,6 +715,9 @@ export const MeditationPanel: React.FC = () => {
           <RotateCcw className="w-4 h-4" />
         </button>
       </div>
+
+      {/* Chosen paths: each tradition's own practices, side by side */}
+      {packContext && <PathSections area="meditation" ctx={packContext} title="Practices from your paths" />}
     </div>
   );
 };

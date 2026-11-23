@@ -2,6 +2,8 @@ import React from 'react';
 import { useTradition } from '../contexts/TraditionContext';
 import { NatalData, CelestialBody, PlanetaryAspect, LunarPhaseInfo, ViewTab } from '../types';
 import { DAILY_INVOCATIONS } from '../utils/astronomy';
+import type { PackContext } from '../traditions';
+import { PathSections } from './PathSections';
 import { Sparkles, BookOpen, ChevronRight, Moon, MapPin } from 'lucide-react';
 
 interface MainHUDDashboardProps {
@@ -13,6 +15,7 @@ interface MainHUDDashboardProps {
   midheaven: { sign: string; deg: number; min: number };
   setTab: (tab: ViewTab) => void;
   onOpenCalibrate: () => void;
+  packContext: PackContext;
 }
 
 export const MainHUDDashboard: React.FC<MainHUDDashboardProps> = ({
@@ -25,11 +28,15 @@ export const MainHUDDashboard: React.FC<MainHUDDashboardProps> = ({
   midheaven,
   setTab,
   onOpenCalibrate,
+  packContext,
 }) => {
-  const { t } = useTradition();
+  const { showsGoetic } = useTradition();
 
   const dayIdx = new Date().getDay();
   const dailyInvocation = DAILY_INVOCATIONS[dayIdx] || DAILY_INVOCATIONS[0];
+  // HUD fix (B3): `planet` carries Goetic/Qliphothic names ("Sun / Sorath / Belphegor").
+  // Show them only when the Qliphothic / Goetic path is chosen; otherwise just the planet.
+  const dayPlanet = showsGoetic ? dailyInvocation.planet : dailyInvocation.planet.split('/')[0].trim();
 
   return (
     <div className="flex flex-col gap-3 w-full p-2 sm:p-4 min-w-0 max-w-full">
@@ -177,10 +184,13 @@ export const MainHUDDashboard: React.FC<MainHUDDashboardProps> = ({
             "{dailyInvocation.barbarousFormula}"
           </p>
           <p className="text-[10px] sm:text-[11px] text-gray-400 font-mono truncate">
-            {dailyInvocation.planet} // {dailyInvocation.martialCorrelation}
+            {dayPlanet} // {dailyInvocation.martialCorrelation}
           </p>
         </div>
       </div>
+
+      {/* 5. Chosen paths: planetary day content, side by side */}
+      <PathSections area="planetary" ctx={packContext} title="Your paths today" />
     </div>
   );
 };

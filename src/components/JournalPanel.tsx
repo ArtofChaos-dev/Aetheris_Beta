@@ -5,12 +5,15 @@ import { Sparkles, BookOpen, Volume2, Search, Plus, Compass, Trash2 } from 'luci
 import { soundEffects } from '../utils/telemetry';
 import { JournalSection } from './JournalSection';
 import { anchorPanelToLoft, isNativeHost, XR_ONLY_LABEL } from '../services/NativeXR';
+import type { PackContext } from '../traditions';
+import { PathSections } from './PathSections';
 
 interface JournalPanelProps {
   journal: DiscoveredIncantation[];
   setJournal: React.Dispatch<React.SetStateAction<DiscoveredIncantation[]>>;
   onDiscoverNew: (promptQuery?: string) => void;
   onDeleteEntry: (id: string) => void;
+  packContext: PackContext;
 }
 
 export const JournalPanel: React.FC<JournalPanelProps> = ({
@@ -18,8 +21,11 @@ export const JournalPanel: React.FC<JournalPanelProps> = ({
   setJournal,
   onDiscoverNew,
   onDeleteEntry,
+  packContext,
 }) => {
-  const { t, tradition } = useTradition();
+  // The journal's own entries keep their earlier display; the Qliphothic fields
+  // (formula, focus sphere) show only when that path is chosen.
+  const { showsGoetic } = useTradition();
 
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [customPrompt, setCustomPrompt] = useState<string>('');
@@ -68,6 +74,9 @@ export const JournalPanel: React.FC<JournalPanelProps> = ({
           Transcribed Invocations & Incantations
         </p>
       </div>
+
+      {/* Chosen paths: journal prompts, side by side (not voiced by TTS) */}
+      <PathSections area="journal" ctx={packContext} title="Prompts from your paths" />
 
       {/* Sigil Casting Button (Native XR) */}
       {nativeHost ? (
@@ -127,13 +136,13 @@ export const JournalPanel: React.FC<JournalPanelProps> = ({
                 <span className="text-xs font-black font-mono text-white uppercase">
                   {inc.dayOfWeek ? `${inc.dayOfWeek} Transmission` : (inc as any).title || 'INVOCATION'}
                 </span>
-                <span className="text-[10px] font-mono text-[#ffd700] font-bold ml-2">{t(inc.planet)}</span>
+                <span className="text-[10px] font-mono text-[#ffd700] font-bold ml-2">{inc.planet}</span>
               </div>
               <div className="flex items-center gap-2">
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-                    handleVocalize(tradition === 'hermetic' ? (inc.hermeticFormula || inc.barbarousFormula) : inc.barbarousFormula);
+                    handleVocalize(!showsGoetic ? (inc.hermeticFormula || inc.barbarousFormula) : inc.barbarousFormula);
                   }}
                   className="p-1 rounded-lg hover:bg-[#2A3650] text-[#00e5ff] hover:text-white transition-colors"
                   title="Vocalize Affirmation"
@@ -152,12 +161,12 @@ export const JournalPanel: React.FC<JournalPanelProps> = ({
                 </button>
               </div>
             </div>
-            <p className="text-xs font-mono text-cyan-300 font-bold mt-1 pr-6">"{tradition === 'hermetic' ? (inc.hermeticFormula || inc.barbarousFormula) : inc.barbarousFormula}"</p>
+            <p className="text-xs font-mono text-cyan-300 font-bold mt-1 pr-6">"{!showsGoetic ? (inc.hermeticFormula || inc.barbarousFormula) : inc.barbarousFormula}"</p>
             <p className="text-[11px] text-gray-400 mt-1 font-sans pr-6">
               {inc.invocationText || (inc as any).intent || ''}
             </p>
             <div className="pt-2 mt-2 border-t border-[#2A3650] flex items-center justify-between text-[10px] font-mono text-gray-500">
-              <span>SPHERE: {tradition === 'hermetic' ? (inc.hermeticSphere || t(inc.focusQlipha)) : inc.focusQlipha}</span>
+              <span>SPHERE: {!showsGoetic ? (inc.hermeticSphere || inc.focusQlipha) : inc.focusQlipha}</span>
               <span>MARTIAL: {inc.martialCorrelation || 'Universal Centerline'}</span>
             </div>
           </div>
