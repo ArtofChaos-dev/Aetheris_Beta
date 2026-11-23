@@ -14,6 +14,7 @@ import {
   MapPin,
   Volume2,
   VolumeX,
+  Compass,
 } from 'lucide-react';
 
 import { FEATURES, isTabInBuild } from '../config/features';
@@ -36,6 +37,8 @@ interface HeaderProps {
   onOpenCalibrate: () => void;
   onOpenDiscordShare: () => void;
   onOpenSearch: () => void;
+  /** Settings: change the chosen paths (traditions). */
+  onOpenPaths?: () => void;
   onExportPdf: () => void;
 }
 
@@ -52,6 +55,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenCalibrate,
   onOpenDiscordShare,
   onOpenSearch,
+  onOpenPaths,
   onExportPdf,
 }) => {
   let tabs: { id: ViewTab; label: string; icon: React.ReactNode }[] = [
@@ -171,6 +175,17 @@ export const Header: React.FC<HeaderProps> = ({
         </span>
 
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          {onOpenPaths && (
+            <button
+              id="header-paths-btn"
+              onClick={onOpenPaths}
+              className="flex items-center gap-1 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md bg-[#161B26] border border-[#2E3B57] text-gray-300 hover:text-cyan-300 hover:border-cyan-400 transition-colors font-bold text-[9px] sm:text-[10px] tracking-wider"
+              title="Settings: choose your paths"
+            >
+              <Compass className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+              <span>PATHS</span>
+            </button>
+          )}
           <button
             id="header-search-btn"
             onClick={onOpenSearch}

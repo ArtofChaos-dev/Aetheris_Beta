@@ -18,6 +18,8 @@ export interface CelestialBody {
   qliphoticSphere?: string;
   darkSignature?: string;
   isRetrograde?: boolean;
+  /** Tropical ecliptic longitude in degrees [0, 360), from astronomy-engine. */
+  longitude?: number;
 }
 
 export type AspectType = 'Conjunction' | 'Opposition' | 'Trine' | 'Square' | 'Sextile';

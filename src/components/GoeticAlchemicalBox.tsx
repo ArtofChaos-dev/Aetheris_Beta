@@ -365,6 +365,10 @@ export const GoeticAlchemicalBox: React.FC<GoeticAlchemicalBoxProps> = ({
                   <span>{isChanting ? 'Chanting' : 'Vibrate'}</span>
                 </button>
               </div>
+              {/* Credit per Michael, 2026-11-23 (Applejack, Lead Development Agent) */}
+              <p className="text-[7px] text-gray-500 leading-tight" data-credit="enns">
+                Enns: Demonolatry tradition, as popularized by S. Connolly.
+              </p>
             </div>
           </div>
         </div>

@@ -1,6 +1,7 @@
 import React from 'react';
-import { useTradition } from '../contexts/TraditionContext';
 import { NatalData, CelestialBody, PlanetaryAspect, LunarPhaseInfo } from '../types';
+import type { PackContext } from '../traditions';
+import { PathSections } from './PathSections';
 
 interface NatalChartPanelProps {
   natal: NatalData;
@@ -10,6 +11,7 @@ interface NatalChartPanelProps {
   lunar: LunarPhaseInfo;
   ascendant: { sign: string; deg: number; min: number };
   midheaven: { sign: string; deg: number; min: number };
+  packContext: PackContext;
 }
 
 export const NatalChartPanel: React.FC<NatalChartPanelProps> = ({
@@ -20,8 +22,8 @@ export const NatalChartPanel: React.FC<NatalChartPanelProps> = ({
   lunar,
   ascendant,
   midheaven,
+  packContext,
 }) => {
-  const { t, tradition } = useTradition();
 
   return (
     <div className="flex flex-col gap-4 w-full p-2.5 sm:p-4 text-center">
@@ -32,6 +34,9 @@ export const NatalChartPanel: React.FC<NatalChartPanelProps> = ({
         </h2>
         <p className="text-xs font-mono font-bold text-gray-300 tracking-wider">
           ASCENDANT: {ascendant.sign} {ascendant.deg}° • MIDHEAVEN: {midheaven.sign} {midheaven.deg}°
+        </p>
+        <p className="text-[10px] font-sans text-gray-500" data-testid="natal-method">
+          Real positions (astronomy-engine) · tropical zodiac · whole-sign houses · birth time read as UTC
         </p>
       </div>
 
@@ -53,6 +58,8 @@ export const NatalChartPanel: React.FC<NatalChartPanelProps> = ({
             {/* Name and Sign */}
             <div className="text-xs font-black font-mono tracking-wider uppercase text-white">
               <span className="text-[#ffd700]">{body.name}</span> IN {body.sign.toUpperCase()} {body.degree}°{body.minute}'
+              {body.isRetrograde && <span className="ml-1 text-cyan-300" title="Retrograde">℞</span>}
+              <span className="ml-1.5 text-gray-500 font-bold">H{body.house}</span>
             </div>
 
             {/* Archetype Description */}
@@ -63,7 +70,7 @@ export const NatalChartPanel: React.FC<NatalChartPanelProps> = ({
             {/* Wellness Correlation */}
             {body.qliphoticSphere && (
               <div className="mt-1 px-2.5 py-0.5 rounded-md bg-[#122238] border border-cyan-400/40 text-[#00e5ff] text-[10px] font-mono font-bold">
-                ✦ {t(body.qliphoticSphere).toUpperCase()}
+                ✦ {body.qliphoticSphere.toUpperCase()}
               </div>
             )}
           </div>
@@ -101,6 +108,11 @@ export const NatalChartPanel: React.FC<NatalChartPanelProps> = ({
             </div>
           ))}
         </div>
+      </div>
+
+      {/* Chosen paths: natal notes, side by side */}
+      <div className="mt-3">
+        <PathSections area="natal" ctx={packContext} title="Your paths and this chart" />
       </div>
     </div>
   );

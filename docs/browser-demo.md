@@ -141,6 +141,46 @@ data) modal.
   psychological or financial advice. Stop any breathing exercise that feels
   uncomfortable." and carries Twilight's public-domain source credits. These
   are wording changes in shared files, so the headset build gets them too.
+- **Traditions (B3, branch `applejack/traditions`).** First run: after the
+  content notice, a "Choose your paths" screen with four equal cards in
+  alphabetical order (Buddhist (Theravāda roots), Christian contemplative,
+  Hermetic (with Hellenistic astrology), Qliphothic / Goetic), multi-select,
+  **nothing preselected**, plus "Secular / just the tools". The choice is saved
+  in `localStorage` (`aetheris_paths_v1`, try/catch; if storage is blocked it
+  lasts for the session) and changed with the header's **PATHS** button. Each
+  of the four demo tabs gets a "your paths" block: one labelled section per
+  chosen path, side by side, never blended; a path with nothing for a tab says
+  so politely (e.g. Buddhist and Christian on Natal).
+  - Data: one file per path in `src/traditions/` (shared shape in
+    `types.ts`); the old find-and-replace `tradition.ts` swap is retired. The
+    Qliphothic/Goetic pack reads Michael's existing text as is.
+  - **Goetic names show only on the Qliphothic / Goetic path**: the HUD formula
+    card (`MainHUDDashboard.tsx`), the header Search codex, the journal's
+    formula/sphere fields and the PDF's "Qlipha" labels. The Goetic pack's text
+    is still inside the JS bundle (it's selectable); it just doesn't render
+    unless chosen.
+  - Sources (credited in each pack and in the content notice): Ptolemy,
+    *Tetrabiblos*, tr. Ashmand 1822 (PD); Bhikkhu Sujato's SuttaCentral
+    translations of MN 118, MN 131, Snp 1.8, AN 8.41 (CC0, per
+    `suttacentral/bilara-data` `_publication-v2.json`); *The Cloud of
+    Unknowing*, ed. Underhill 1922 (PD); *Spiritual Exercises*, tr. Mullan,
+    New York 1914 (PD); Psalm 46:10, World English Bible (PD). Pack text is
+    never voiced by text-to-speech.
+  - **Natal chart: real astronomy.** `src/utils/astronomy.ts` now uses
+    astronomy-engine (MIT, npm `astronomy-engine`): apparent geocentric
+    tropical longitudes, real retrogrades (℞), Ascendant/MC from local
+    sidereal time, whole-sign houses, sect. The birth time is read as UTC, as
+    the UI already says. The lunar phase card uses the real Moon too.
+  - Tests: `npm test` (vitest, 45 unit tests, incl. Sun/Moon vs published
+    equinox, solstice and eclipse values within 1°, and known retrograde
+    stations). Bundle: astronomy-engine and the packs add to the main
+    bundle; the Alpha tree is still 12 files. astronomy-engine's MIT
+    copyright header adds one more third-party address (its author's,
+    `cosinekitty@…`) to the bundle, like jsPDF's credits.
+  - Enns credit (Michael, 2026-11-23): the headset-only Goetic alchemical box
+    shows "Enns: Demonolatry tradition, as popularized by S. Connolly." next
+    to its chants (chant text unchanged); the same credit is in the Goetic
+    pack's sources.
 - No network calls, accounts or keys. Discord share copies text to the
   clipboard; PDF export runs in the browser.
 - Cleared by Michael, 2026-11-23: the default birth data (1996-10-31 03:33,

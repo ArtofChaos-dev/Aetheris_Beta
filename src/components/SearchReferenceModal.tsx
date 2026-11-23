@@ -16,7 +16,9 @@ export const SearchReferenceModal: React.FC<SearchReferenceModalProps> = ({
   onClose,
   onAddToJournal,
 }) => {
-  const { t, tradition } = useTradition();
+  // The codex is the Qliphothic / Goetic path's material (text unchanged); it shows
+  // only on that path. The old Hermetic relabel (QLIPHOTH -> SEPHIROTH) is retired.
+  const { showsGoetic } = useTradition();
 
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [activeCategory, setActiveCategory] = useState<string>('ALL');
@@ -63,6 +65,13 @@ export const SearchReferenceModal: React.FC<SearchReferenceModalProps> = ({
           </button>
         </div>
 
+        {!showsGoetic && (
+          <p className="text-[11px] text-gray-400 font-sans leading-relaxed" data-testid="codex-not-on-path">
+            The codex belongs to the Qliphothic / Goetic path, which isn't one of your chosen paths. You can add it with the PATHS button at the top.
+          </p>
+        )}
+
+        {showsGoetic && (<>
         {/* Search & Category Filter */}
         <div className="space-y-3 mb-4 flex-shrink-0">
           <div className="relative">
@@ -79,7 +88,7 @@ export const SearchReferenceModal: React.FC<SearchReferenceModalProps> = ({
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
             {['ALL', 'INVOCATION', 'MARTIAL', 'QLIPHOTH', 'MEDITATION', 'LUNAR'].map((cat) => (
               <button
-                key={tradition === "hermetic" && cat === "QLIPHOTH" ? "SEPHIROTH" : cat}
+                key={cat}
                 onClick={() => setActiveCategory(cat)}
                 className={`px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold uppercase transition-all whitespace-nowrap ${
                   activeCategory === cat
@@ -87,7 +96,7 @@ export const SearchReferenceModal: React.FC<SearchReferenceModalProps> = ({
                     : 'bg-[#161B26] border border-[#2E3B57] text-gray-400 hover:text-white'
                 }`}
               >
-                {tradition === "hermetic" && cat === "QLIPHOTH" ? "SEPHIROTH" : cat}
+                {cat}
               </button>
             ))}
           </div>
@@ -129,6 +138,7 @@ export const SearchReferenceModal: React.FC<SearchReferenceModalProps> = ({
             </div>
           ))}
         </div>
+        </>)}
       </div>
     </div>
   );

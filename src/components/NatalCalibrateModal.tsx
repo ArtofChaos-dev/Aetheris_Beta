@@ -167,7 +167,7 @@ export const NatalCalibrateModal: React.FC<NatalCalibrateModalProps> = ({
               onClick={handleSetAlexandriaPreset}
               className="text-[10px] sm:text-xs text-cyan-400 hover:text-cyan-300 underline font-mono"
             >
-              Reset to Esoteric Default (Alexandria)
+              Use the sample birth data (Alexandria)
             </button>
           </div>
 

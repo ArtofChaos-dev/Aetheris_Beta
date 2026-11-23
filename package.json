@@ -9,11 +9,13 @@
     "build:web": "vite build --mode web",
     "lint": "eslint .",
     "preview": "vite preview",
-    "preview:web": "vite preview --outDir dist"
+    "preview:web": "vite preview --outDir dist",
+    "test": "TZ=UTC vitest run"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
     "@types/canvas-confetti": "^1.9.0",
+    "astronomy-engine": "^2.1.19",
     "canvas-confetti": "^1.9.4",
     "jspdf": "^2.5.1",
     "lucide-react": "^0.471.0",
@@ -35,6 +37,7 @@
     "tailwindcss": "^4.3.3",
     "typescript": "~5.7.2",
     "typescript-eslint": "^8.18.2",
-    "vite": "^6.0.5"
+    "vite": "^6.0.5",
+    "vitest": "^3.2.7"
   }
 }
