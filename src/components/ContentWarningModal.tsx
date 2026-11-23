@@ -11,7 +11,7 @@ export const ContentWarningModal: React.FC<ContentWarningModalProps> = ({ isOpen
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#131824]/95 backdrop-blur-sm">
-      <div className="bg-[#1E2638] border border-cyan-500/30 rounded-2xl p-8 max-w-xl w-full shadow-[0_4px_50px_rgba(0,229,255,0.15)] font-mono text-sm">
+      <div className="bg-[#1E2638] border border-cyan-500/30 rounded-2xl p-8 max-w-xl w-full max-h-[90dvh] overflow-y-auto shadow-[0_4px_50px_rgba(0,229,255,0.15)] font-mono text-sm">
         <div className="flex items-center gap-3 mb-6">
           <ShieldAlert className="w-8 h-8 text-cyan-400" />
           <h2 className="text-xl font-black text-white uppercase tracking-widest">
@@ -28,6 +28,12 @@ export const ContentWarningModal: React.FC<ContentWarningModalProps> = ({ isOpen
           </p>
           <p>
             The Alpha release provides access to the <span className="text-cyan-400 font-bold uppercase tracking-wider">Window into Space</span> orbital mandala and a private, device-local journaling system. These tools are intended to facilitate focus and clarity, presented with respect for the traditions that inspire them.
+          </p>
+          <p className="text-white">
+            For reflection and practice. Not medical, psychological or financial advice. Stop any breathing exercise that feels uncomfortable.
+          </p>
+          <p className="text-xs text-gray-400">
+            Qliphothic and Goetic names and correspondences follow public-domain sources: the Golden Dawn knowledge lectures, Aleister Crowley's <i>777</i> (1909) and <i>The Vision and the Voice</i> (1911), the Greek Magical Papyri (PGM V), Agrippa's <i>Three Books of Occult Philosophy</i> and A. E. Waite's <i>Pictorial Key to the Tarot</i> (1910). Descriptions are Art of Chaos's own.
           </p>
         </div>
 

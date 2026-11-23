@@ -6,8 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:web": "vite build --mode web",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "preview:web": "vite preview --outDir dist"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

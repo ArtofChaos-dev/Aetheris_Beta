@@ -162,8 +162,8 @@
         },
         {
           id: "EXHALE",
-          name: "Exhale: Release Toxins and Excess Heat",
-          sub: "DISCHARGE TURBIDITY, STAGNANT CHI & INTERNAL HEAT",
+          name: "Exhale: Let Go of Tension and Heat",
+          sub: "RELEASE STALE BREATH • SOFTEN THE BODY",
           color: "#ff5252",
           rgb: [255, 82, 82],
           glowColor: "rgba(255, 82, 82, 0.6)",
@@ -887,7 +887,7 @@
               }
             });
           } else if (currentPhase.id === "EXHALE") {
-            // Dissipate toxins and heat outward as warm embers
+            // Disperse ember particles outward
             const spawnCount = Math.floor(3 * dtFactor);
             for (let i = 0; i < spawnCount; i++) {
               const p = particles.find((item) => item.life >= item.maxLife || item.alpha <= 0);

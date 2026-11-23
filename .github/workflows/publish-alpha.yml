@@ -1,0 +1,98 @@
+# Publish the browser demo to the PUBLIC repo ArtofChaos-dev/Aetheris_Alpha.
+#
+# Runs ONLY when a person starts it (Actions -> "Publish demo to Aetheris_Alpha"
+# -> Run workflow). Never on push or pull request.
+#
+# What it pushes: dist/ from `npm run build:web` plus alpha-repo/ (LICENSE,
+# README.md, .nojekyll, Alpha's Pages workflow), assembled by
+# scripts/assemble-alpha.sh. No source code, no docs, no history from this repo.
+# Each run adds one commit on top of Alpha's main whose tree is exactly that
+# build (old files are removed). It is a normal push, never a force push, so
+# Alpha's main can block force pushes and deletion.
+#
+# Needs: secret ALPHA_DEPLOY_KEY here (private SSH key) and its public half as
+# a deploy key with write access on Aetheris_Alpha. See docs/browser-demo.md.
+#
+# Applejack, Lead Development Agent (Art of Chaos), 2026-11-23
+name: Publish demo to Aetheris_Alpha
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-alpha
+  cancel-in-progress: false
+
+env:
+  ALPHA_REMOTE: git@github.com:ArtofChaos-dev/Aetheris_Alpha.git
+  # GitHub's published SSH host key (ed25519), from
+  # https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints
+  GITHUB_HOST_KEY: github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build web demo
+        run: npm run build:web
+
+      - name: Set up deploy key
+        env:
+          ALPHA_DEPLOY_KEY: ${{ secrets.ALPHA_DEPLOY_KEY }}
+        run: |
+          if [ -z "$ALPHA_DEPLOY_KEY" ]; then
+            echo "::error::Secret ALPHA_DEPLOY_KEY is not set. See docs/browser-demo.md."
+            exit 1
+          fi
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$ALPHA_DEPLOY_KEY" > "$HOME/.ssh/alpha_deploy_key"
+          chmod 600 "$HOME/.ssh/alpha_deploy_key"
+          printf '%s\n' "$GITHUB_HOST_KEY" > "$HOME/.ssh/known_hosts_alpha"
+
+      - name: Assemble and push to Aetheris_Alpha
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/alpha_deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts_alpha
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/alpha"
+          if git ls-remote --exit-code --heads "$ALPHA_REMOTE" main >/dev/null; then
+            git clone --quiet --depth 1 --branch main "$ALPHA_REMOTE" "$work"
+          else
+            # First publish: Alpha is empty.
+            git init --quiet -b main "$work"
+            git -C "$work" remote add origin "$ALPHA_REMOTE"
+          fi
+          # Replace the whole tree with this build.
+          find "$work" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          scripts/assemble-alpha.sh "$work"
+          cd "$work"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Alpha already matches this build; nothing to push."
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit --quiet -m "Publish Aetheris browser demo build ($(date -u +%Y-%m-%d))"
+          git push origin HEAD:main
+          echo "Published: $(git rev-parse --short HEAD)"
+
+      - name: Remove deploy key
+        if: always()
+        run: rm -f "$HOME/.ssh/alpha_deploy_key"

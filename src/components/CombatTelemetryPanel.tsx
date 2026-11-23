@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { PunchTelemetry } from '../types';
 import { generatePunchTelemetry, soundEffects } from '../utils/telemetry';
 import { Flame, Zap, Shield, RotateCcw, AlertTriangle, Crosshair, Hand, CheckCircle } from 'lucide-react';
+import { getNativeHandTelemetry } from '../services/NativeXR';
 
 interface CombatTelemetryPanelProps {
   punches: PunchTelemetry[];
@@ -48,27 +49,20 @@ export const CombatTelemetryPanel: React.FC<CombatTelemetryPanelProps> = ({
     setGuidedState('checking_spatial');
     
     setTimeout(() => {
-      // Check for spatial tracking availability
-      if (window.AndroidXR && typeof window.AndroidXR.getHandTelemetry === 'function') {
-        try {
-          const telemetryStr = window.AndroidXR.getHandTelemetry();
-          if (telemetryStr) {
-            setGuidedState('align_sphere');
-            return;
-          }
-        } catch (e) {
-          console.warn("Failed to get hand telemetry", e);
-        }
+      // Check for spatial tracking availability (null outside the headset).
+      if (getNativeHandTelemetry()) {
+        setGuidedState('align_sphere');
+        return;
       }
-      
-      // Fallback: Check if we are running in browser and want to simulate it, but user explicitly asked for a dialog
-      // if spatial isn't enabled.
+
+      // No hand tracking (or no headset): show the "Spatial Data Unavailable"
+      // dialog with Manual Log, as asked for originally.
       setGuidedState('spatial_unavailable');
     }, 1000);
   };
 
   useEffect(() => {
-    let timeout: NodeJS.Timeout;
+    let timeout: ReturnType<typeof setTimeout>;
     if (guidedState === 'align_sphere') {
       soundEffects.playHolographicChime(432);
       timeout = setTimeout(() => setGuidedState('target_spawned'), 3000);

@@ -24,7 +24,8 @@ export const JournalSection: React.FC = () => {
         setEntries(JSON.parse(saved));
       }
     } catch (e) {
-      console.error('Failed to load journal entries', e);
+      // Storage blocked (private mode, sandboxed WebView): keep entries in memory only.
+      console.warn('XR localStorage restricted, journal entries kept in memory only', e);
     }
   }, []);
 

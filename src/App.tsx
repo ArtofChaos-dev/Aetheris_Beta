@@ -33,6 +33,7 @@ import { JournalPanel } from './components/JournalPanel';
 import { DiscordShareModal } from './components/DiscordShareModal';
 import { SearchReferenceModal } from './components/SearchReferenceModal';
 import { ContentWarningModal } from "./components/ContentWarningModal";
+import { isTabInBuild } from './config/features';
 import confetti from 'canvas-confetti';
 
 const DEFAULT_NATAL: NatalData = {
@@ -59,6 +60,9 @@ const DEFAULT_BARBELL_SESSION: QiGongBarbellSession = {
 
 export default function App() {
   const [currentTab, setCurrentTab] = useState<ViewTab>('dashboard');
+  // Browser demo: a tab outside the demo set can never render (falls back to the HUD).
+  // In the headset build isTabInBuild() is always true, so this is currentTab.
+  const shownTab: ViewTab = isTabInBuild(currentTab) ? currentTab : 'dashboard';
   const [viewMode, setViewMode] = useState<EnvironmentViewMode>('direct_panel');
   const [showDevTelemetry, setShowDevTelemetry] = useState<boolean>(false);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
@@ -196,7 +200,7 @@ export default function App() {
     >
       {/* 1. Header with Headset Titles & Floating 7 Navigation Tabs */}
       <Header
-        currentTab={currentTab}
+        currentTab={shownTab}
         setTab={setCurrentTab}
         lunarPhaseName={lunar.phaseName}
         lunarIllumination={lunar.illumination}
@@ -213,7 +217,7 @@ export default function App() {
 
       {/* 2. Main Content View according to selected tab */}
       <main className="p-2 sm:p-4">
-        {currentTab === 'dashboard' && (
+        {shownTab === 'dashboard' && (
           <MainHUDDashboard
             natal={natal}
             bodies={bodies}
@@ -226,7 +230,7 @@ export default function App() {
           />
         )}
 
-        {currentTab === 'natal' && (
+        {shownTab === 'natal' && (
           <NatalChartPanel
             natal={natal}
             setNatal={setNatal}
@@ -238,7 +242,7 @@ export default function App() {
           />
         )}
 
-        {currentTab === 'combat' && (
+        {shownTab === 'combat' && (
           <CombatTelemetryPanel
             punches={punches}
             setPunches={setPunches}
@@ -246,7 +250,7 @@ export default function App() {
           />
         )}
 
-        {currentTab === 'qigong' && (
+        {shownTab === 'qigong' && (
           <QiGongBarbellPanel
             session={session}
             setSession={setSession}
@@ -254,15 +258,15 @@ export default function App() {
           />
         )}
 
-        {currentTab === 'meditations' && (
+        {shownTab === 'meditations' && (
           <MeditationPanel />
         )}
 
-        {currentTab === 'tarot' && (
+        {shownTab === 'tarot' && (
           <TarotPanel />
         )}
 
-        {currentTab === 'occult' && (
+        {shownTab === 'occult' && (
           <JournalPanel
             journal={journal}
             setJournal={setJournal}

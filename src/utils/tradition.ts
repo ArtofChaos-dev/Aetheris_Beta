@@ -53,8 +53,6 @@ const EXACT_REPLACEMENTS: Record<string, string> = {
   "Andras": "Kamael",
 
   // Themes
-  "Black Sun / Solar Will": "Radiant Sun / Solar Will",
-  "Black Sun": "Solar Light",
   "Lunar Abyss & Astral Tide": "Lunar Intuition & Astral Tide",
   "Lunar Abyss": "Lunar Sphere",
   "Martial Fury & Iron Might": "Martial Courage & Iron Might",

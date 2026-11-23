@@ -4,6 +4,7 @@ import { DiscoveredIncantation } from '../types';
 import { Sparkles, BookOpen, Volume2, Search, Plus, Compass, Trash2 } from 'lucide-react';
 import { soundEffects } from '../utils/telemetry';
 import { JournalSection } from './JournalSection';
+import { anchorPanelToLoft, isNativeHost, XR_ONLY_LABEL } from '../services/NativeXR';
 
 interface JournalPanelProps {
   journal: DiscoveredIncantation[];
@@ -22,6 +23,7 @@ export const JournalPanel: React.FC<JournalPanelProps> = ({
 
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [customPrompt, setCustomPrompt] = useState<string>('');
+  const nativeHost = isNativeHost();
 
   const filteredJournal = journal.filter((inc) => {
     const searchLower = (searchQuery || '').toLowerCase();
@@ -68,21 +70,32 @@ export const JournalPanel: React.FC<JournalPanelProps> = ({
       </div>
 
       {/* Sigil Casting Button (Native XR) */}
-      <button
-        onClick={() => {
-          soundEffects.playHolographicChime(1100);
-          if (window.AndroidXR && typeof window.AndroidXR.requestLoftAnchor === 'function') {
-            window.AndroidXR.requestLoftAnchor();
-          } else {
-             // Fallback for non-XR preview
-             console.log("SPATIAL ANCHOR REQUESTED");
-          }
-        }}
-        className="w-full px-4 py-3 rounded-xl bg-purple-900/40 border border-purple-500/50 hover:bg-purple-800/60 hover:border-purple-400 text-purple-300 font-mono font-black text-xs uppercase tracking-widest shadow-[0_0_15px_rgba(168,85,247,0.3)] transition-all flex items-center justify-center gap-2"
-      >
-        <Compass className="w-4 h-4" />
-        <span>CAST SIGIL (SPATIAL ANCHOR)</span>
-      </button>
+      {nativeHost ? (
+        <button
+          onClick={() => {
+            soundEffects.playHolographicChime(1100);
+            anchorPanelToLoft();
+          }}
+          className="w-full px-4 py-3 rounded-xl bg-purple-900/40 border border-purple-500/50 hover:bg-purple-800/60 hover:border-purple-400 text-purple-300 font-mono font-black text-xs uppercase tracking-widest shadow-[0_0_15px_rgba(168,85,247,0.3)] transition-all flex items-center justify-center gap-2"
+        >
+          <Compass className="w-4 h-4" />
+          <span>CAST SIGIL (SPATIAL ANCHOR)</span>
+        </button>
+      ) : (
+        <button
+          type="button"
+          disabled
+          title={XR_ONLY_LABEL}
+          data-xr-only="true"
+          className="w-full px-4 py-3 rounded-xl bg-purple-900/20 border border-dashed border-purple-500/40 text-purple-300/60 font-mono font-black text-xs uppercase tracking-widest cursor-not-allowed flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2"
+        >
+          <span className="flex items-center gap-2">
+            <Compass className="w-4 h-4" />
+            <span>CAST SIGIL (SPATIAL ANCHOR)</span>
+          </span>
+          <span className="text-[10px] font-bold normal-case tracking-normal text-purple-200/90">{XR_ONLY_LABEL}</span>
+        </button>
+      )}
 
       {/* Synthesis Input Bar */}
       <form onSubmit={handleSynthesize} className="flex gap-2 w-full">
