@@ -27,6 +27,11 @@ const browserDemoAssets = (): Plugin => ({
   generateBundle() {
     this.emitFile({ type: 'asset', fileName: WEB_LOGO, source: fs.readFileSync(LOGO_SRC) });
   },
+  // public/tarotDeckMetadata.json isn't read by the web UI, and Tarot is not a
+  // demo tab, so it is left out of the browser demo.
+  writeBundle(options) {
+    if (options.dir) fs.rmSync(path.join(options.dir, 'tarotDeckMetadata.json'), { force: true });
+  },
 });
 
 export default defineConfig(({ mode, command }) => {

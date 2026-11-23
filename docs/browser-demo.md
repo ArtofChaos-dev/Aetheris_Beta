@@ -21,17 +21,34 @@ code and no history from this repo go there.
   - **Cast Sigil (spatial anchor)** is disabled and marked "Available on Meta Quest";
   - the journal and settings save to `localStorage` (wrapped in try/catch; if
     storage is blocked they stay in memory for the session);
-  - combat telemetry (tab currently off in `src/config/features.ts`) plays its
-    guided sequence with simulated demo data and says so;
+  - combat telemetry stays as it was: the tab is off, and without hand
+    tracking the panel shows "Spatial Data Unavailable" with Manual Log;
   - the header logo comes from `./aetheris-logo.png` instead of
     `file:///android_res/...`.
+- **Demo tabs (web build only).** `src/config/features.ts` has a build-time
+  allowlist, `WEB_DEMO_TABS`, used only when `IS_WEB_DEMO` is set
+  (`vite build --mode web`). The headset build keeps its own tab set (HUD,
+  Natal, Meditation, Tarot, Journal). The demo shows Michael's five items:
+
+  | Asked for | In the demo |
+  |---|---|
+  | Journal | JOURNAL tab |
+  | Planetary data | HUD tab (live planet positions, lunar vector, daily formula) |
+  | Natal | NATAL tab (natal planets + aspects) |
+  | Birth | the **Calibrate Origin** birth-data modal (header bar button and the HUD's CALIBRATE button); it is a modal, not a tab |
+  | Meditation | MEDITATION tab; its FULL CANVAS link opens `meditation.html` |
+
+  Tarot, Combat and Training have no tab button in the demo, and `App.tsx`
+  falls back to the HUD if any other tab is ever selected, so their panels
+  can't render. The app has no URL routes or deep links.
 - **Two builds.**
   - `npm run build`: unchanged. Writes `app/src/main/assets/grimoire_ui/` for
     the Android WebView (Gradle's `buildReactApp` runs this).
   - `npm run build:web`: writes `dist/` (relative `./` base, works at any Pages
     path; no source maps). `dist/` is git-ignored. Preview with
-    `npm run preview:web`. The web build doesn't request tarot art (it isn't
-    in the repo), so cards show their text faces.
+    `npm run preview:web`. The web build links `./meditation.html`
+    (relative, for Pages sub-paths) and leaves out `tarotDeckMetadata.json`
+    (nothing reads it, and Tarot is not a demo tab).
 - **Alpha's files** are kept here in `alpha-repo/`: `LICENSE` (proprietary,
   all rights reserved), `README.md`, `.nojekyll`, and
   `.github/workflows/pages.yml` (Alpha's own workflow: deploys the repo root to
@@ -91,11 +108,12 @@ public at once.
 
 ## What would ship (check before publishing)
 
-The Alpha tree is 13 files: `index.html`, `meditation.html`,
-`tarotDeckMetadata.json`, `aetheris-logo.png`, `assets/` (5 JS/CSS bundles),
-`LICENSE`, `README.md`, `.nojekyll`, `.github/workflows/pages.yml`. Checked on
-the 2026-11-23 build (gitleaks: no leaks; no `.map` files, no
-`sourceMappingURL`):
+The Alpha tree is 12 files: `index.html`, `meditation.html`,
+`aetheris-logo.png`, `assets/` (5 JS/CSS bundles), `LICENSE`, `README.md`,
+`.nojekyll`, `.github/workflows/pages.yml`. Checked on the 2026-11-23 build
+(gitleaks: no leaks; no `.map` files, no `sourceMappingURL`). The demo shows
+the HUD, Natal, Meditation and Journal tabs plus the Calibrate Origin (birth
+data) modal.
 
 - **No personal email in the built UI.** The only addresses in the bundles are
   third-party library credits inside jsPDF. `LICENSE` names the company
@@ -103,13 +121,16 @@ the 2026-11-23 build (gitleaks: no leaks; no `.map` files, no
 - **Personal email in this repo's docs:** `docs/aetheris-store-listing.md`
   (privacy policy "Contact Us") has a personal Gmail address. It does **not**
   go to Alpha. Left as is.
-- **Default birth data:** the default natal profile (and the "Alexandria"
-  preset in `NatalCalibrateModal.tsx`) is 1996-10-31 03:33, Alexandria, and it
-  shows on the demo's HUD. If that's a real person's birth data, swap it for a
-  neutral placeholder before publishing.
-- **Content:** the UI shows occult/Goetic names and invocations (the content
-  notice appears on first visit). Worth knowing for an HR audience.
+- **Header Share and PDF buttons** stay in the demo. The Share dossier has a combat
+  section (ticked by default, can be unticked) and the PDF report has a "Recorded Strikes" line,
+  both built from the app's two seeded sample strikes. The Combat panel itself
+  can't be reached.
+- Code for the hidden panels (Tarot, Combat, Training) is still inside the JS
+  bundle; it just never renders.
 - No network calls, accounts or keys. Discord share copies text to the
   clipboard; PDF export runs in the browser.
+- Cleared by Michael, 2026-11-23: the default birth data (1996-10-31 03:33,
+  Alexandria) is a placeholder from Google, not a real person's data; the
+  occult/Goetic content is fine, as it's what the app is about.
 
 — Applejack, Lead Development Agent (Art of Chaos)

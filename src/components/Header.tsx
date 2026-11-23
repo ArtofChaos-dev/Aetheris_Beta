@@ -16,7 +16,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 
-import { FEATURES } from '../config/features';
+import { FEATURES, isTabInBuild } from '../config/features';
 import { isNativeHost } from '../services/NativeXR';
 
 // Headset: Android resource. Browser demo: same PNG, emitted by vite.config.ts.
@@ -82,6 +82,8 @@ export const Header: React.FC<HeaderProps> = ({
   if (!FEATURES.ENABLE_JOURNAL_TAB) {
     tabs = tabs.filter(tab => tab.id !== 'occult');
   }
+  // Browser demo only: keep the demo allowlist (no-op in the headset build).
+  tabs = tabs.filter(tab => isTabInBuild(tab.id));
 
   const navContainerRef = useRef<HTMLDivElement | null>(null);
   const tabButtonRefs = useRef<{ [key: string]: HTMLButtonElement | null }>({});

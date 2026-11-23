@@ -1,6 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Play, Pause, RotateCcw, Wind, Sparkles, Maximize2 } from 'lucide-react';
 import { soundEffects } from '../utils/telemetry';
+import { IS_WEB_DEMO } from '../config/features';
+
+// The browser demo is served from a sub-path (GitHub Pages), so the standalone
+// canvas must be linked relatively there. The headset build keeps its link.
+const MEDITATION_CANVAS_HREF = IS_WEB_DEMO ? './meditation.html' : '/meditation.html';
 
 type BreathPhase = 'INHALE' | 'HOLD_IN' | 'EXHALE' | 'HOLD_OUT';
 
@@ -187,7 +192,10 @@ export const MeditationPanel: React.FC = () => {
 
     const render = (now: number) => {
       animFrameRef.current = requestAnimationFrame(render);
-      const dt = now - stateRef.current.lastTime;
+      // rAF's timestamp can be slightly earlier than the performance.now() taken at
+      // mount; a negative dt drove totalElapsed below 0 and PHASES[-1] threw
+      // "reading 'rgb'" on the first frames. Clamp it.
+      const dt = Math.max(0, now - stateRef.current.lastTime);
       stateRef.current.lastTime = now;
       const dtFactor = Math.min(2.5, dt / 16.666);
 
@@ -644,7 +652,7 @@ export const MeditationPanel: React.FC = () => {
 
         {/* Standalone New Tab Launcher */}
         <a
-          href="/meditation.html"
+          href={MEDITATION_CANVAS_HREF}
           target="_blank"
           rel="noopener noreferrer"
           className="absolute bottom-2.5 right-3 flex items-center gap-1 bg-[#121824]/80 hover:bg-cyan-950/80 border border-cyan-500/40 hover:border-[#00e5ff] text-cyan-300 px-2 py-1 rounded-lg backdrop-blur-sm transition-all text-[9px] font-mono font-bold uppercase"

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { PunchTelemetry } from '../types';
 import { generatePunchTelemetry, soundEffects } from '../utils/telemetry';
 import { Flame, Zap, Shield, RotateCcw, AlertTriangle, Crosshair, Hand, CheckCircle } from 'lucide-react';
-import { getNativeHandTelemetry, isNativeHost, XR_ONLY_LABEL } from '../services/NativeXR';
+import { getNativeHandTelemetry } from '../services/NativeXR';
 
 interface CombatTelemetryPanelProps {
   punches: PunchTelemetry[];
@@ -49,12 +49,14 @@ export const CombatTelemetryPanel: React.FC<CombatTelemetryPanelProps> = ({
     setGuidedState('checking_spatial');
     
     setTimeout(() => {
-      // In the headset: proceed only when hand tracking returns data.
-      // In a browser (no native bridge): play the guided sequence with demo data.
-      if (!isNativeHost() || getNativeHandTelemetry()) {
+      // Check for spatial tracking availability (null outside the headset).
+      if (getNativeHandTelemetry()) {
         setGuidedState('align_sphere');
         return;
       }
+
+      // No hand tracking (or no headset): show the "Spatial Data Unavailable"
+      // dialog with Manual Log, as asked for originally.
       setGuidedState('spatial_unavailable');
     }, 1000);
   };
@@ -101,11 +103,6 @@ export const CombatTelemetryPanel: React.FC<CombatTelemetryPanelProps> = ({
         <p className="text-[11px] font-mono font-bold text-gray-400 uppercase tracking-wider">
           STRIKE KINETICS // IMPACT FORCE & VECTOR RECOIL
         </p>
-        {!isNativeHost() && (
-          <p data-xr-only="true" className="text-[10px] font-mono text-amber-300/90 normal-case">
-            Demo data: live hand tracking is {XR_ONLY_LABEL.toLowerCase()}.
-          </p>
-        )}
       </div>
 
       {guidedState !== 'idle' ? (
