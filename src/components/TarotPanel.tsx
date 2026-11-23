@@ -3,8 +3,12 @@ import { DrawnCard, TarotCard } from '../types';
 import { TAROT_DECK, getRandomTarotCards, synthesizeTarotGuidance } from '../utils/tarotData';
 import { Layers, Sparkles, RefreshCw, Eye, Info, X } from 'lucide-react';
 
+// Card art (public/tarot) isn't shipped with the browser demo (`vite build --mode web`),
+// so the web build goes straight to the text card face instead of requesting 404s.
+const TAROT_ART_SHIPPED = import.meta.env.MODE !== 'web';
+
 const TarotCardImage = ({ card, isReversed }: { card: TarotCard, isReversed?: boolean }) => {
-  const [imgError, setImgError] = useState(false);
+  const [imgError, setImgError] = useState(!TAROT_ART_SHIPPED);
 
   if (imgError) {
     return (

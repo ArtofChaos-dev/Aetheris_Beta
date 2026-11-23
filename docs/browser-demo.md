@@ -1,8 +1,13 @@
-# Aetheris browser demo (GitHub Pages)
+# Aetheris browser demo (public repo `Aetheris_Alpha`)
 
 A browser build of the Aetheris grimoire UI (the React 2D panel), for showing
 the project without a headset. The VR side (native OpenXR, `xr_manager.hpp`)
 is not part of it; nothing here is a WebXR port.
+
+**Where it lives:** this repo (`Aetheris_Beta`) stays **private**. Only the
+built web UI is published, to the **public** repo
+`ArtofChaos-dev/Aetheris_Alpha`, which serves it on GitHub Pages. No source
+code and no history from this repo go there.
 
 ## How it works
 
@@ -11,10 +16,11 @@ is not part of it; nothing here is a WebXR port.
   `setNativeAnchorMode()`, `getNativeHandTelemetry()`). Inside the Quest app,
   `GrimoirePanel.kt` injects `window.AndroidXR` and everything behaves as before.
   In a plain browser the bridge is missing and the UI degrades quietly:
-  - a small banner: "Browser demo — full experience on Meta Quest";
+  - a small banner: "Browser demo — full experience on Meta Quest ·
+    © 2026 Art of Chaos. All rights reserved.";
   - **Cast Sigil (spatial anchor)** is disabled and marked "Available on Meta Quest";
-  - the journal and settings save to `localStorage` (already wrapped in
-    try/catch; if storage is blocked they stay in memory for the session);
+  - the journal and settings save to `localStorage` (wrapped in try/catch; if
+    storage is blocked they stay in memory for the session);
   - combat telemetry (tab currently off in `src/config/features.ts`) plays its
     guided sequence with simulated demo data and says so;
   - the header logo comes from `./aetheris-logo.png` instead of
@@ -22,69 +28,87 @@ is not part of it; nothing here is a WebXR port.
 - **Two builds.**
   - `npm run build`: unchanged. Writes `app/src/main/assets/grimoire_ui/` for
     the Android WebView (Gradle's `buildReactApp` runs this).
-  - `npm run build:web`: writes `dist/` (relative `./` base, so it works at any
-    Pages path). `dist/` is git-ignored. Preview it with `npm run preview:web`.
-- **Pages workflow, inert.** `.github/workflows/pages-demo.yml` builds
-  `build:web` and deploys with `actions/upload-pages-artifact` +
-  `actions/deploy-pages`. It runs only on **workflow_dispatch** (a person
-  pressing "Run workflow"), never on push. GitHub only lists a manual workflow
-  once the file is on the default branch (`main`).
+  - `npm run build:web`: writes `dist/` (relative `./` base, works at any Pages
+    path; no source maps). `dist/` is git-ignored. Preview with
+    `npm run preview:web`. The web build doesn't request tarot art (it isn't
+    in the repo), so cards show their text faces.
+- **Alpha's files** are kept here in `alpha-repo/`: `LICENSE` (proprietary,
+  all rights reserved), `README.md`, `.nojekyll`, and
+  `.github/workflows/pages.yml` (Alpha's own workflow: deploys the repo root to
+  Pages on every push to `main`, or by hand).
+- **`scripts/assemble-alpha.sh <dir>`** builds the Alpha tree: `dist/` +
+  `alpha-repo/`. It refuses to run if `dist/` has source maps or a
+  `sourceMappingURL`, or if a file name is in both.
+- **`.github/workflows/publish-alpha.yml`** (here, in Beta) runs only by hand
+  (`workflow_dispatch`): `npm ci`, `npm run build:web`, assemble, then push to
+  Alpha's `main` over SSH with the `ALPHA_DEPLOY_KEY` deploy key. Each run adds
+  **one commit** whose tree is exactly the new build (old files removed),
+  authored by `github-actions[bot]` (no personal email). It's a normal push,
+  never a force push, so Alpha's `main` can block force pushes. If nothing
+  changed, it pushes nothing.
+- The earlier `pages-demo.yml` (Pages from this private repo) is retired and
+  deleted.
 
-## Publishing: two options (a human step)
+## Michael's steps after review (publishing is a human step)
 
-A GitHub Pages site is **public**, even when the repo is private. Publishing
-from a private repo also needs a paid GitHub plan (Pro/Team/Enterprise).
+Nothing has been pushed to `Aetheris_Alpha` yet. Anything pushed there is
+public at once.
 
-### Option A: Pages from this repo (`Aetheris_Beta`)
+1. **Merge** `applejack/browser-demo` into `main` here. (A manual workflow only
+   shows in the Actions tab once it's on the default branch.)
+2. **Make the deploy key** on your own machine (no passphrase, used only for this):
 
-1. Merge this branch to `main` (after review).
-2. Settings → Pages → Build and deployment → Source: **GitHub Actions**
-   (needs the paid plan while the repo is private).
-3. Actions → "Deploy browser demo (Pages)" → Run workflow.
-4. The site appears at `https://artofchaos-dev.github.io/Aetheris_Beta/`.
+   ```sh
+   ssh-keygen -t ed25519 -N "" -C "aetheris-alpha-publish" -f aetheris_alpha_deploy
+   ```
 
-The code stays private; only the built `dist/` is public. The repo name shows
-in the URL.
-
-### Option B: a separate public demo repo (likely choice)
-
-Keeps `Aetheris_Beta` private with no plan change.
-
-1. Create a new **public** repo (e.g. `aetheris-demo`) under the org.
-2. Either:
-   - **Copy the build:** run `npm ci && npm run build:web` here, copy the
-     *contents* of `dist/` into the new repo, commit, then Settings → Pages →
-     Source: "Deploy from a branch" (`main`, `/ (root)`); or
-   - **Copy the source + workflow:** copy only what the web build needs (`src/`,
-     `public/`, `index.html`, `package.json`, `package-lock.json`,
-     `vite.config.ts`, `tsconfig.json`, the logo PNG at
-     `app/src/main/res/drawable-nodpi/ic_launcher_foreground.png`, and
-     `.github/workflows/pages-demo.yml`), set Pages Source to "GitHub Actions",
-     and run the workflow. Do **not** copy the whole repo (see below).
-3. Site: `https://artofchaos-dev.github.io/<repo-name>/`.
-
-Copying `dist/` is the smallest public footprint: no source, no docs.
+   This makes `aetheris_alpha_deploy` (private) and `aetheris_alpha_deploy.pub` (public).
+3. **Public half → Alpha:** `Aetheris_Alpha` → Settings → Deploy keys → Add
+   deploy key. Title `publish-from-beta`, paste the contents of
+   `aetheris_alpha_deploy.pub`, tick **Allow write access**, Add key.
+4. **Private half → Beta secret:** `Aetheris_Beta` → Settings → Secrets and
+   variables → Actions → New repository secret. Name `ALPHA_DEPLOY_KEY`,
+   value = the whole contents of `aetheris_alpha_deploy` (including the
+   `-----BEGIN/END OPENSSH PRIVATE KEY-----` lines). Then delete both local key
+   files (`shred -u aetheris_alpha_deploy aetheris_alpha_deploy.pub`); a new
+   pair is easy to make if ever needed.
+5. **Publish:** `Aetheris_Beta` → Actions → "Publish demo to Aetheris_Alpha" →
+   Run workflow (branch `main`). Check the run log ends with `Published: <sha>`
+   and Alpha's file list matches the tree in the review report.
+6. **Turn on Pages in Alpha:** `Aetheris_Alpha` → Settings → Pages → Build and
+   deployment → Source: **GitHub Actions**. Then Actions → "Deploy to GitHub
+   Pages" → Run workflow (the deploy from step 5 ran before Pages was on, so
+   it failed; that's expected). The site appears at
+   `https://artofchaos-dev.github.io/Aetheris_Alpha/`; fix the URL in
+   `alpha-repo/README.md` if GitHub shows a different one.
+7. **Protect Alpha's `main`:** Settings → Rules → Rulesets → New branch
+   ruleset (or Settings → Branches → classic rule) for `main`: **block force
+   pushes** and **restrict deletions**. Don't add "require a pull request"
+   (that would block the publish push), unless you add **Deploy keys** to the
+   ruleset's bypass list.
+8. Later updates: re-run step 5 after merging UI changes into Beta's `main`.
+   To stop publishing, delete the deploy key on Alpha.
 
 ## What would ship (check before publishing)
 
-Checked on the 2026-11-23 build of `dist/` (gitleaks: no leaks):
+The Alpha tree is 13 files: `index.html`, `meditation.html`,
+`tarotDeckMetadata.json`, `aetheris-logo.png`, `assets/` (5 JS/CSS bundles),
+`LICENSE`, `README.md`, `.nojekyll`, `.github/workflows/pages.yml`. Checked on
+the 2026-11-23 build (gitleaks: no leaks; no `.map` files, no
+`sourceMappingURL`):
 
-- **No personal email in the built UI.** The only email addresses in `dist/`
-  are third-party library credits inside the jsPDF bundle.
-- **Personal email in the repo docs:** `docs/aetheris-store-listing.md`
-  (privacy-policy "Contact Us") has a personal Gmail address. It is **not** in
-  `dist/`, but it would go public if the whole repo or `docs/` were copied
-  (Option B, source route) or the repo were made public. Left as is; decide
-  before publishing.
-- **Default birth data:** the app's default natal profile (and the
-  "Alexandria" preset in `NatalCalibrateModal.tsx`) is 1996-10-31 03:33,
-  Alexandria. It shows on the HUD of the demo. If that is a real person's
-  birth data, swap it for a neutral placeholder first.
+- **No personal email in the built UI.** The only addresses in the bundles are
+  third-party library credits inside jsPDF. `LICENSE` names the company
+  contact `theartofchaosllc@gmail.com` (as asked).
+- **Personal email in this repo's docs:** `docs/aetheris-store-listing.md`
+  (privacy policy "Contact Us") has a personal Gmail address. It does **not**
+  go to Alpha. Left as is.
+- **Default birth data:** the default natal profile (and the "Alexandria"
+  preset in `NatalCalibrateModal.tsx`) is 1996-10-31 03:33, Alexandria, and it
+  shows on the demo's HUD. If that's a real person's birth data, swap it for a
+  neutral placeholder before publishing.
 - **Content:** the UI shows occult/Goetic names and invocations (the content
-  notice appears on first visit). Fine for the app; worth knowing for an HR
-  audience.
-- **Tarot art** is not in the repo (`/public/tarot` is git-ignored), so the
-  demo shows the text card faces.
+  notice appears on first visit). Worth knowing for an HR audience.
 - No network calls, accounts or keys. Discord share copies text to the
   clipboard; PDF export runs in the browser.
 

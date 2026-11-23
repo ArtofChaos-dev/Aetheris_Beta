@@ -60,7 +60,8 @@ export const MetaQuestEnvironment: React.FC<MetaQuestEnvironmentProps> = ({
           data-testid="browser-demo-banner"
           className="w-full bg-[#1A1F2E] border-b border-[#ffd700]/30 px-3 py-1.5 text-center text-[11px] font-mono text-[#ffd700]/90 tracking-wide shrink-0"
         >
-          Browser demo — full experience on Meta Quest
+          <span>Browser demo — full experience on Meta Quest</span>
+          <span className="block sm:inline text-gray-400 sm:before:content-['_·_']">© 2026 Art of Chaos. All rights reserved.</span>
         </div>
       )}
 
